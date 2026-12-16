@@ -14,27 +14,31 @@
 | Navegador | Google Chrome 159.0.8154.108 (64 bits), ventana de incógnito, zoom 100 % |
 | Tipo de prueba | Exploratoria manual |
 | Áreas | Login, inventario, ordenamiento, carrito, checkout (Your Information, Overview, Complete), menú lateral (Logout, Reset App State, About), sesión |
-| Usuarios | `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user`. `error_user` y `visual_user` no se exploraron a fondo. |
+| Usuarios | standard_user: exploración en profundidad (es el usuario indicado en el enunciado). locked_out_user, problem_user, performance_glitch_user, error_user y visual_user: exploración comparativa de los flujos principales para identificar diferencias de comportamiento; no se exploraron a fondo. |
 
 ## 2. Tabla de observaciones
 
 | ID | Defecto | Observación | Usuario | Clasificación | Severidad | Justificación |
 |---|---|---|---|---|---|---|
-| OBS-01 | UI-01 | En Checkout Overview, "Item total" sale con error de coma flotante (p. ej. `$59.980000000000004`) y no coincide con el recibo PDF ($59.98) | standard_user | Defecto | Media-Alta | Un monto mal presentado y distinto entre pantalla y comprobante es inaceptable en un contexto bancario |
-| OBS-02 | UI-02 | El carrito se mantiene al cambiar de usuario: queda en localStorage y el logout no lo limpia | Cambio de usuario | Defecto | Alta | Falla el aislamiento de sesión: un usuario ve los datos de otro |
+| OBS-01 | UI-01 | En Checkout Overview, "Item total" sale con error de coma flotante (p. ej. `$59.980000000000004`) y no coincide con el recibo PDF ($59.98) | standard_user | Defecto | Media-Alta | El monto mostrado no cuadra con el comprobante; afecta la conciliación. Ver detalle en UI-01 |
+| OBS-02 | UI-02 | El carrito se mantiene al cambiar de usuario: queda en localStorage y el logout no lo limpia | standard_user → problem_user | Defecto | Alta | Falla el aislamiento de sesión: un usuario ve los datos de otro |
 | OBS-03 | UI-03 | Reset App State vacía el carrito, pero los botones siguen en "Remove" hasta recargar | standard_user | Defecto | Media | La UI no refleja el estado real |
 | OBS-04 | UI-04 | El checkout acepta campos que solo tienen espacios | standard_user | Defecto | Media | Falta validación de datos obligatorios |
-| OBS-05 |  | La sesión expira a los 10 minutos | Todos | Comportamiento esperado / diseño | N/A | Control de seguridad |
-| OBS-06 |  | La cantidad por producto está fija en 1 | Todos | Comportamiento esperado / diseño | N/A | Decisión de diseño de la aplicación |
-| OBS-07 |  | El ordenamiento elegido no se conserva al navegar | Todos | Comportamiento esperado / diseño | N/A | Decisión de UX, no rompe ninguna función |
-| OBS-08 |  | El nombre de usuario distingue mayúsculas y minúsculas | Todos | Comportamiento esperado / diseño | N/A | Comportamiento habitual de autenticación |
-| OBS-09 |  | El login con campos vacíos se rechaza | N/A | Comportamiento esperado / diseño | N/A | Validación correcta |
-| OBS-10 |  | Entrar a `/inventory.html` sin sesión muestra "Epic sadface: You can only access '/inventory.html' when you are logged in" | Sin sesión | Comportamiento esperado / diseño | N/A | Control de acceso correcto |
-| OBS-11 |  | No hay criterio de desempate al ordenar por precio cuando dos productos cuestan lo mismo (Bolt T-Shirt y Red T-Shirt, $15.99) | Todos | Vacío de requisito | N/A | No es un defecto: no hay requisito que defina el orden. Queda como pregunta abierta |
-| OBS-12 |  | `locked_out_user` no puede iniciar sesión (bloqueado) | locked_out_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
-| OBS-13 |  | Todas las imágenes son iguales, About lleva a un 404, Last Name no se puede editar y el carrito cambia | problem_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
-| OBS-14 |  | Lentitud en la aplicación | performance_glitch_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
-| OBS-15 |  | No explorados a fondo | error_user, visual_user | Bug sembrado (usuario de prueba) | N/A | Quedan pendientes de explorar |
+| OBS-05 | | La sesión expira a los 10 minutos | Todos | Comportamiento esperado / diseño | N/A | Control de seguridad |
+| OBS-06 | | La cantidad por producto está fija en 1 | Todos | Comportamiento esperado / diseño | N/A | Decisión de diseño de la aplicación |
+| OBS-07 | | El ordenamiento elegido no se conserva al navegar | Todos | Comportamiento esperado / diseño | N/A | Decisión de UX, no rompe ninguna función |
+| OBS-08 | | El nombre de usuario distingue mayúsculas y minúsculas | Todos | Comportamiento esperado / diseño | N/A | Comportamiento habitual de autenticación |
+| OBS-09 | | El login con campos vacíos se rechaza | Todos | Comportamiento esperado / diseño | N/A | Validación correcta |
+| OBS-10 | | Entrar a `/inventory.html` sin sesión muestra "Epic sadface: You can only access '/inventory.html' when you are logged in" | Sin sesión | Comportamiento esperado / diseño | N/A | Control de acceso correcto |
+| OBS-11 | | No hay criterio de desempate al ordenar por precio cuando dos productos cuestan lo mismo (Bolt T-Shirt y Red T-Shirt, $15.99) | Todos | Vacío de requisito | N/A | No hay requisito que defina el orden. Queda como pregunta abierta |
+| OBS-12 | | `locked_out_user` no puede iniciar sesión (bloqueado) | locked_out_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
+| OBS-13 | | Todas las imágenes son iguales, About lleva a un 404, Last Name no se puede editar y el carrito cambia | problem_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
+| OBS-14 | | Lentitud en la aplicación | performance_glitch_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional del usuario de prueba |
+| OBS-15 | | Solo permite agregar Backpack, Bike Light y Onesie; los otros 3 no se agregan ni desde el inventario ni desde el detalle. Los agregados solo se pueden quitar desde el carrito. Last Name no acepta texto, pero el formulario permite continuar. Finish no completa la orden | error_user | Bug sembrado (usuario de prueba) | N/A | Comportamiento intencional; sirve para comprobar que las pruebas detectan fallas |
+| OBS-16 | | Defectos visuales de layout (ícono del carrito sobre el filtro, Checkout fuera de posición, títulos y botones desalineados, imagen de un perro en el Backpack). Los precios del inventario son aleatorios y cambian en cada recarga (ej. Backpack $49.73, $90.61, $20.9); el detalle y el carrito muestran el precio real ($29.99) | visual_user | Bug sembrado (usuario de prueba) | N/A | Diseñado para regresión visual; muestra por qué validar montos en cada pantalla |
+| OBS-17 | | El menú lateral tiene la opción "Dynamic Catalog" con un carrusel de productos; revisión superficial, sin defectos | standard_user | Comportamiento esperado / diseño | N/A | Funcionalidad no incluida en el enunciado |
+
+**Nota:** prueba exploratoria adicional en viewport móvil (emulación Samsung Galaxy A51 con DevTools) con standard_user: el layout se adapta correctamente. Mobile queda fuera del alcance formal.
 
 ## 3. Detalle de defectos
 
@@ -51,6 +55,7 @@
 | Resultado esperado | Item total: $59.98. Tax: $4.80. Total: $64.78. |
 | Resultado actual | Item total: **$59.980000000000004**. Tax: $4.80 (correcto). Total: $64.78 (correcto).<br>Caso 2: Item total **$57.980000000000004** (esperado $57.98). Tax $4.64 y Total $62.62 correctos.<br>El recibo de "Generate PDF order" de la misma orden (9:36 AM) muestra Item total $59.98. |
 | Severidad | Media-Alta |
+| Justificación de severidad | En un contexto bancario, todo monto presentado al cliente debe ser exacto y cuadrar con lo cobrado y con el comprobante. Aquí el subtotal en pantalla ($59.980000000000004) no coincide con el del recibo ($59.98) para la misma transacción, lo que rompe la consistencia de la información financiera. Al acumularse en múltiples transacciones, estas diferencias dificultan la conciliación contable y generan observaciones en auditorías y ante los entes de control que vigilan a las entidades financieras. No se clasifica como Crítica porque el Total cobrado sí es correcto: el error está en la presentación y no en el cobro. |
 | Prioridad | Alta |
 | Frecuencia / reproducibilidad | Siempre (determinista) |
 | Tipo | Funcional: cálculo y presentación de montos |
@@ -79,13 +84,13 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | ID | UI-02 |
 | Título | El carrito persiste al cambiar de usuario (aislamiento de sesión) |
 | Descripción | El carrito queda guardado en localStorage y el logout no lo limpia. El siguiente usuario que inicia sesión en el mismo navegador ve el carrito del anterior. |
-| Precondiciones | Por completar |
-| Datos de prueba | Por completar (dos usuarios válidos) |
+| Precondiciones | Navegador sin sesión activa. |
+| Datos de prueba | standard_user y problem_user / secret_sauce |
 | Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Iniciar sesión con un usuario y agregar productos al carrito.<br>2. Hacer Logout.<br>3. Iniciar sesión con otro usuario en el mismo navegador.<br>4. Revisar el carrito. |
 | Resultado esperado | El carrito del segundo usuario está vacío (o muestra solo sus propios productos). |
 | Resultado actual | El segundo usuario ve el carrito del primero. |
 | Severidad | Alta |
-| Prioridad | Por completar |
+| Prioridad | Alta |
 | Frecuencia / reproducibilidad | Por completar |
 | Tipo | Seguridad / aislamiento de sesión |
 | Área de impacto | Carrito, Logout, Login |
@@ -103,12 +108,12 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | Título | Reset App State vacía el carrito, pero los botones siguen en "Remove" hasta recargar |
 | Descripción | Después de Reset App State el carrito queda vacío, pero los botones de los productos siguen diciendo "Remove" hasta que se recarga la página. La UI no refleja el estado. |
 | Precondiciones | Sesión iniciada con `standard_user`. |
-| Datos de prueba | Por completar |
+| Datos de prueba | standard_user / secret_sauce; cualquier producto |
 | Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Agregar productos al carrito desde el inventario.<br>2. Abrir el menú lateral y hacer clic en Reset App State.<br>3. Revisar el contador del carrito y los botones de los productos sin recargar. |
 | Resultado esperado | Carrito vacío y todos los botones en "Add to cart". |
 | Resultado actual | Carrito vacío, pero los botones siguen en "Remove" hasta recargar. |
 | Severidad | Media |
-| Prioridad | Por completar |
+| Prioridad | Media |
 | Frecuencia / reproducibilidad | Por completar |
 | Tipo | Funcional / sincronización entre estado y UI |
 | Área de impacto | Inventario, menú lateral (Reset App State) |
@@ -126,12 +131,12 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | Título | El checkout acepta campos que solo tienen espacios |
 | Descripción | En Checkout: Your Information se puede continuar aunque los campos obligatorios solo tengan espacios. |
 | Precondiciones | Sesión iniciada con `standard_user`. |
-| Datos de prueba | Por completar (campos con solo espacios) |
+| Datos de prueba | standard_user / secret_sauce; un espacio en First Name, Last Name y Zip |
 | Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Con al menos un producto en el carrito, ir a Checkout.<br>2. Escribir solo espacios en First Name, Last Name y Zip/Postal Code.<br>3. Clic en Continue. |
 | Resultado esperado | Mensaje de error de campo obligatorio; no se avanza a Overview. |
 | Resultado actual | Se avanza a Checkout Overview. |
 | Severidad | Media |
-| Prioridad | Por completar |
+| Prioridad | Media |
 | Frecuencia / reproducibilidad | Por completar |
 | Tipo | Funcional / validación de entradas |
 | Área de impacto | Checkout: Your Information |
@@ -159,9 +164,9 @@ Qué se convertirá en prueba automatizada (Playwright, proyecto `ui`) y por qu�
 | UI-03 (OBS-03) | Sí | Regresión barata: verificar los botones justo después de Reset App State. |
 | UI-04 (OBS-04) | Sí | Validación de entradas con datos negativos (espacios). |
 | OBS-09, OBS-10, OBS-12 | Sí, como regresión | Controles de acceso y autenticación que funcionan bien hoy y deben seguir así. |
-| OBS-05 | No por ahora | Esperar 10 minutos hace la suite lenta. Se automatizará cuando haya una forma de controlar el tiempo de sesión. |
+| OBS-05 | Sí | La expiración se simula borrando la cookie de sesión (sin esperar 10 min) y se valida la redirección al login. |
 | OBS-06, OBS-07, OBS-08 | No | Diseño y UX, sin riesgo funcional que justifique el costo de mantenerlas. |
 | OBS-11 | No | Depende de la respuesta de negocio (pregunta 1). |
-| OBS-13, OBS-14, OBS-15 | No | Bugs sembrados a propósito en los usuarios de prueba. El desempeño se evaluará con k6, no con pruebas funcionales de UI. |
+| OBS-13 a OBS-16 | No | Bugs sembrados a propósito en los usuarios de prueba. El desempeño se evaluará con k6, no con pruebas funcionales de UI. |
 
 Antes de automatizar UI-02, UI-03 y UI-04 se completarán los campos pendientes y se capturará su evidencia.
