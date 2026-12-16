@@ -53,6 +53,7 @@ Por completar.
 
 ## Resultados
 
+- Estrategia de pruebas: [documentation/strategy.md](documentation/strategy.md)
 - Exploración manual de UI (SauceDemo): [documentation/manual-exploration-ui.md](documentation/manual-exploration-ui.md)
 
 ## Decisiones técnicas
@@ -64,6 +65,7 @@ Por completar.
 ```text
 qa-technical-test/
 ├── documentation/
+│   ├── strategy.md                # Estrategia de pruebas basada en riesgos
 │   ├── manual-exploration-ui.md   # Exploración manual de SauceDemo
 │   └── evidence/
 │       └── ui/                    # Capturas, videos y recibo PDF (ver su README.md)
