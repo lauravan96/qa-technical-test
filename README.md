@@ -73,6 +73,7 @@ Por completar.
 - Casos de prueba (fase 4.2): [documentation/test-cases.md](documentation/test-cases.md)
 - Exploración manual de UI (SauceDemo): [documentation/manual-exploration-ui.md](documentation/manual-exploration-ui.md)
 - Exploración manual de API (Restful Booker): [documentation/manual-exploration-api.md](documentation/manual-exploration-api.md)
+- Informe de hallazgos (defectos UI y API): [documentation/findings.md](documentation/findings.md)
 - Informe de la prueba de carga: [documentation/performance-report.md](documentation/performance-report.md)
 - Pipeline de CI y evidencia de ejecuciones: [documentation/pipeline-report.md](documentation/pipeline-report.md)
 
