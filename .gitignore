@@ -7,3 +7,6 @@ playwright/.cache/
 *.log
 .DS_Store
 Thumbs.db
+# Resultados de cada corrida (la corrida oficial va en documentation/evidence/performance/)
+performance/results/*
+!performance/results/.gitkeep
