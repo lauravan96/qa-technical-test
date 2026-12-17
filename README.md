@@ -1,5 +1,7 @@
 # Prueba técnica QA - Ceiba
 
+[![CI](https://github.com/lauravan96/qa-technical-test/actions/workflows/ci.yml/badge.svg)](https://github.com/lauravan96/qa-technical-test/actions/workflows/ci.yml)
+
 ## Descripción
 
 Entrega de la prueba técnica de QA para un cliente bancario. Cubre:
@@ -9,7 +11,7 @@ Entrega de la prueba técnica de QA para un cliente bancario. Cubre:
 - **Performance:** pruebas de carga con k6
 - **Pipeline:** integración continua con GitHub Actions
 
-Estado actual: exploración manual de SauceDemo y de Restful Booker documentada; suites automatizadas de UI y API con Playwright.
+Estado actual: exploración manual de SauceDemo y de Restful Booker documentada; suites automatizadas de UI y API con Playwright; prueba de carga con k6; pipeline de CI con GitHub Actions.
 
 ## Herramientas
 
@@ -55,7 +57,13 @@ Prueba de carga de `GET /booking`: 10 VUs, ramp-up de 30 s, 2 min sostenidos (un
 
 ### Pipeline
 
-Por completar.
+Workflow de GitHub Actions en [.github/workflows/ci.yml](.github/workflows/ci.yml):
+
+- **Triggers:** push a `main` y a `feature/**`, pull request hacia `main` y ejecución manual (`workflow_dispatch`).
+- **Jobs en paralelo:** `ui-tests` y `api-tests` siempre; `performance` (k6) solo en push a `main` o a mano con `run_performance = true`, para no cargar en cada push una API pública compartida.
+- **Artefactos (14 días):** `ui-playwright-report`, `api-playwright-report` y `performance-results`.
+
+Detalle, cómo descargar los reportes y evidencia de ejecuciones: [pipeline/README.md](pipeline/README.md).
 
 ## Reportes
 
@@ -76,6 +84,9 @@ Por completar.
 
 ```text
 qa-technical-test/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Pipeline de CI (UI, API y performance)
 ├── api/                           # Tests de API (Restful Booker)
 │   ├── clients/                   # AuthClient y BookingClient (llamadas sin aserciones)
 │   ├── data/                      # Tipos, credenciales demo y factory de reservas
@@ -86,6 +97,8 @@ qa-technical-test/
 ├── performance/
 │   ├── booking-load.js            # Prueba de carga k6 de GET /booking
 │   └── results/                   # Resumen de cada corrida (no versionado)
+├── pipeline/
+│   └── README.md                  # Documentación y evidencia del pipeline
 ├── documentation/
 │   ├── strategy.md                # Estrategia de pruebas basada en riesgos
 │   ├── manual-exploration-ui.md   # Exploración manual de SauceDemo
@@ -101,4 +114,4 @@ qa-technical-test/
 └── README.md
 ```
 
-Las carpetas `pipeline/` y `reports/` se crearán cuando tengan contenido. El pipeline vivirá en `.github/workflows/`, y `pipeline/` guardará su documentación y evidencias.
+La carpeta `reports/` se creará cuando tenga contenido.

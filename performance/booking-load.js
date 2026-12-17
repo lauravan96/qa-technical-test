@@ -44,7 +44,7 @@ export const options = {
 export function setup() {
   const params = { headers: JSON_HEADERS, tags: { phase: 'warmup' } };
   for (let i = 0; i < 3; i++) {
-    http.get(`${BASE_URL}/ping`, params); // /ping responde 201 (OBS-API-04 / OBS-API-02)
+    http.get(`${BASE_URL}/ping`, params); // /ping responde 201 (OBS-API-02)
     http.get(BOOKINGS_URL, params);
   }
 }

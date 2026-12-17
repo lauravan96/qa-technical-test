@@ -6,7 +6,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: isCI
+    ? [['github'], ['html', { open: 'never' }], ['list']]
+    : [['html', { open: 'never' }], ['list']],
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

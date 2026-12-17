@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      run_performance:
+        description: 'Ejecutar la prueba de carga k6'
+        type: boolean
+        default: false
+
+# Si subo un cambio nuevo mientras el pipeline sigue corriendo, la ejecución anterior
+# ya no aplica: se cancela y solo se prueba la versión más reciente de la rama.
+# Así no se pierde tiempo en código viejo. Cada rama tiene su propio grupo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ui-tests:
+    name: UI tests (SauceDemo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run UI tests
+        id: tests
+        run: npm run test:ui
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ "${{ steps.tests.outcome }}" = "success" ]; then icon="✅"; else icon="❌"; fi
+          echo "### UI tests: $icon ${{ steps.tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reporte HTML y trazas en el artefacto \`ui-playwright-report\`." >> "$GITHUB_STEP_SUMMARY"
+
+  api-tests:
+    name: API tests (Restful Booker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Sin navegador: los tests de API solo usan el fixture `request` de Playwright.
+      - name: Run API tests
+        id: tests
+        run: npm run test:api
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ "${{ steps.tests.outcome }}" = "success" ]; then icon="✅"; else icon="❌"; fi
+          echo "### API tests: $icon ${{ steps.tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reporte HTML en el artefacto \`api-playwright-report\`." >> "$GITHUB_STEP_SUMMARY"
+
+  performance:
+    name: Performance (k6)
+    # Solo en push a main o a demanda: no se castiga una API pública compartida en cada
+    # push de rama; la carga se mide al integrar.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_performance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # k6 no es dependencia npm; el runner ya trae Node y npm para el script.
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Run load test
+        run: npm run test:perf
+
+      - name: Upload k6 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-results
+          path: performance/results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f performance/results/summary.md ]; then
+            cat performance/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Performance: sin summary.md (la prueba no llegó a generarlo)" >> "$GITHUB_STEP_SUMMARY"
+          fi

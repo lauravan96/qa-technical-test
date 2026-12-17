@@ -1,0 +1,108 @@
+# Pipeline de CI (GitHub Actions)
+
+Workflow: [.github/workflows/ci.yml](../.github/workflows/ci.yml) · [Ejecuciones](https://github.com/lauravan96/qa-technical-test/actions/workflows/ci.yml)
+
+## Objetivo
+
+Ejecutar la regresión automatizada en cada cambio, para que una regresión se detecte antes de integrarla a `main`. El pipeline instala dependencias, corre las suites de UI y API (y la prueba de carga cuando corresponde), publica los reportes como artefactos y deja la ejecución en verde o en rojo según el resultado.
+
+## Triggers
+
+| Evento | Cuándo | Por qué |
+|---|---|---|
+| `push` | A `main` y a ramas `feature/**` | Feedback temprano en cada rama de trabajo y verificación al integrar. |
+| `pull_request` | Hacia `main` | Valida el resultado del merge antes de aprobar el PR; el reporter `github` deja anotaciones en el PR. |
+| `workflow_dispatch` | A mano, desde la pestaña Actions | Volver a correr el pipeline sin hacer un commit; con `run_performance = true` también corre k6. |
+
+Además:
+
+- `concurrency` por rama con `cancel-in-progress`: si llega un push nuevo, se cancela la ejecución anterior de esa rama.
+- `permissions: contents: read`: el workflow solo lee el repositorio.
+
+## Jobs
+
+```mermaid
+flowchart LR
+    T[push / pull_request / workflow_dispatch] --> UI[ui-tests]
+    T --> API[api-tests]
+    T -. "solo push a main o run_performance=true" .-> PERF[performance]
+    UI --> A1[(ui-playwright-report)]
+    API --> A2[(api-playwright-report)]
+    PERF --> A3[(performance-results)]
+```
+
+Los tres jobs son independientes, corren en paralelo en `ubuntu-latest` y cualquiera que falle deja la ejecución en rojo.
+
+### ui-tests (timeout de 20 min)
+
+| Paso | Qué hace |
+|---|---|
+| Checkout | Descarga el código (`actions/checkout@v4`). |
+| Setup Node.js | Node 22 LTS con caché de npm (`actions/setup-node@v4`). |
+| Install dependencies | `npm ci`: instalación exacta desde `package-lock.json`. |
+| Install Chromium | `npx playwright install --with-deps chromium`: solo el navegador del alcance, con sus dependencias del sistema. |
+| Run UI tests | `npm run test:ui`. Con `CI=true` se activan `retries: 2`, `forbidOnly` y el reporter `github`. |
+| Upload Playwright report | Sube `playwright-report/` y `test-results/` siempre (`if: always()`), también si los tests fallan. |
+| Job summary | Escribe en el resumen del job el resultado y el nombre del artefacto. |
+
+### api-tests (timeout de 10 min)
+
+Los mismos pasos, **sin instalar navegador**: los tests de API solo usan el fixture `request` de Playwright, que hace peticiones HTTP sin abrir un navegador. Ejecuta `npm run test:api`.
+
+### performance (timeout de 10 min)
+
+| Paso | Qué hace |
+|---|---|
+| Checkout | Descarga el código. |
+| Setup k6 | Instala k6 v2.4.0 (`grafana/setup-k6-action@v1`), la misma versión con la que se probó en local. No hace falta Node: k6 no es una dependencia npm. |
+| Run load test | `npm run test:perf`: 10 VUs, unos 2,5 min. Si falla un threshold, k6 termina con el código 99 y el job queda en rojo. |
+| Upload k6 results | Sube `performance/results/` (`summary.md` y `summary.json`) siempre. |
+| Job summary | Copia `summary.md` al resumen del job: métricas y estado de cada threshold. |
+
+## ¿Por qué performance no corre en cada push?
+
+Restful Booker es una API pública, gratuita y compartida. Lanzar 10 usuarios concurrentes durante 2,5 min en cada push de cada rama la castigaría sin necesidad y alargaría el feedback. Por eso la carga se mide **al integrar** (push a `main`, que incluye el merge de un PR) o **a demanda**:
+
+1. Actions → CI → **Run workflow**.
+2. Elegir la rama y marcar `run_performance`.
+
+## Artefactos
+
+| Artefacto | Contenido | Retención |
+|---|---|---|
+| `ui-playwright-report` | Reporte HTML de Playwright y `test-results/` (trazas, capturas y videos de los fallos) | 14 días |
+| `api-playwright-report` | Reporte HTML de Playwright y `test-results/` | 14 días |
+| `performance-results` | `summary.md` y `summary.json` de k6 | 14 días |
+
+Cómo descargarlos:
+
+- **Desde GitHub:** Actions → elegir la ejecución → sección **Artifacts**, al final de la página.
+- **Con GitHub CLI:** `gh run download <run-id> -n ui-playwright-report`.
+
+Para abrir el reporte de Playwright, descomprimirlo y ejecutar `npx playwright show-report <carpeta>/playwright-report`. Una traza se abre con `npx playwright show-trace <archivo>.zip`.
+
+## Cómo se ve un fallo
+
+| Situación | ¿Rompe el pipeline? |
+|---|---|
+| Test de un defecto conocido marcado con `test.fail()` (UI-01 a UI-04, defectos de la API) que sigue fallando | **No.** Es el comportamiento esperado y queda en verde. |
+| Test de un defecto conocido con `test.fail()` que de pronto **pasa** (el defecto se corrigió) | **Sí.** Avisa que hay que quitar `test.fail()` y cerrar el defecto. |
+| Test de regresión roto (algo que funcionaba dejó de funcionar) | **Sí.** El job queda en rojo y aparece una anotación en el PR. |
+| Test inestable que pasa en un reintento | No, pero el reporte lo marca como *flaky*. |
+| Threshold de k6 incumplido (p95, tasa de error o checks) | **Sí.** k6 termina con el código 99. |
+
+Al fallar se ve:
+
+- ❌ en el commit, en el PR y en el badge del README.
+- Anotaciones del reporter `github` en el PR y en la ejecución, con el archivo y la línea del test fallido.
+- El resumen del job con el resultado y el nombre del artefacto, del que se descargan el reporte HTML y las trazas para analizar el fallo.
+
+## Evidencia
+
+### Ejecución exitosa
+
+Por completar: enlace a la ejecución y captura.
+
+### Ejecución fallida
+
+Por completar: enlace a la ejecución y captura.
