@@ -2,7 +2,7 @@
 
 Este documento responde las cinco preguntas de feedback de la prueba. Cada respuesta se basa solo en lo que ya está en el repositorio: la [estrategia](strategy.md), los [casos de prueba](test-cases.md), los [hallazgos](findings.md), el [informe de rendimiento](performance-report.md), el [reporte del pipeline](pipeline-report.md) y los tests automatizados.
 
-## 1. ¿Cuál considera el principal riesgo del sistema?
+## 1. ¿Cuál fue el principal riesgo identificado?
 
 **El principal riesgo es que los montos se calculen o se muestren mal (R-01, nivel 9, el más alto de la matriz).** En un banco, un monto que no cuadra con lo cobrado ni con el comprobante afecta directamente la conciliación y la confianza del cliente.
 
@@ -11,12 +11,12 @@ En mi experiencia validando transacciones, en mi último empleo en Muta y en la 
 - **UI-01 (UI):** en Checkout Overview, el Item total de Bike Light + Fleece Jacket aparece como `$59.980000000000004`, mientras que el recibo PDF de la misma orden muestra $59.98. El error es determinista y depende de la combinación de productos y del orden en que se agregan. Con los mismos 5 productos, el caso A da $121.94999999999999 y el caso B da $121.95. → [UI-01](findings.md#ui-01-item-total-con-error-de-coma-flotante-distinto-del-recibo-pdf) · [pantalla](evidence/ui/UI-01-07-overview-minimal-bike-light-fleece.png) · [recibo](evidence/ui/UI-01-09-receipt-pdf-correct-amount.png)
 - **Causa probable:** el cálculo se hace en el cliente (Network no muestra peticiones durante el checkout). Los precios se suman en coma flotante y el resultado se muestra sin redondear.
 - **El riesgo también existe en el backend:**
-  - [API-03](findings.md#api-03-post-booking-acepta-fechas-incoherentes-y-montos-negativos): `POST /booking` acepta `totalprice: -111` y fechas en las que el checkout es anterior al checkin.
+  - [API-03](findings.md#api-03-post-booking-acepta-fechas-incoherentes-y-montos-negativos): POST, PUT y PATCH `/booking` aceptan `totalprice` negativo y checkout anterior a checkin.
   - [API-04](findings.md#api-04-totalprice-no-numérico-se-acepta-y-se-guarda-como-null): un `totalprice` de texto (`"Qa"`) responde 200 y se guarda como `null`.
   - En ambos casos queda registrada una transacción con un monto inválido o sin monto, y el cliente recibe una respuesta de éxito.
 - **Priorización:** la [matriz de riesgos](strategy.md#4-riesgos-y-matriz-de-riesgos) pone R-01 en primer lugar. El desempate entre riesgos sigue el criterio montos > integridad > sesión ([priorización](strategy.md#5-priorización)).
 
-## 2. ¿Cómo garantizaría la regresión?
+## 2. ¿Qué pruebas considera prioritarias para una regresión?
 
 **Con las suites automatizadas corriendo en CI en cada cambio, un oráculo de montos independiente de la UI y datos propios en cada test, de modo que el pipeline solo se ponga en rojo por regresiones reales.**
 
@@ -34,18 +34,28 @@ En mi experiencia validando transacciones, en mi último empleo en Muta y en la 
   - Reportes HTML y trazas como artefactos durante 14 días.
 - **Comprobado en la práctica:** un fallo provocado a propósito puso en rojo [CI #3 y CI #4](pipeline-report.md#ejecución-fallida) con una anotación en la línea exacta del error, y el revert devolvió el pipeline a verde.
 
-## 3. ¿Qué más automatizaría?
+## 3. ¿Qué otras pruebas automatizaría si tuviera más tiempo?
 
 **Primero, más cobertura de montos (TC-UI-13 y las validaciones de API-03 en PUT y PATCH). Después, contratos, navegadores, regresión visual y rendimiento comparado contra una línea base.**
 
 1. **TC-UI-13 parametrizado:** caso mínimo 2 (Fleece Jacket + Onesie) y casos A y B de orden. Hoy solo está automatizado el caso mínimo 1 (TC-UI-09). → [test-cases.md](test-cases.md#6-qué-quedó-manual-y-por-qué)
-2. **PUT y PATCH con los datos inválidos de API-03:** falta verificar si también aceptan montos negativos y fechas incoherentes. → [evidencia pendiente](findings.md#6-evidencia-pendiente)
+2. **PUT y PATCH con los datos inválidos de API-03:** ya está confirmado manualmente que también aceptan montos negativos y fechas incoherentes (capturas API-03-03 a API-03-06). Falta automatizarlos con `test.fail()`, como el POST. → [API-03](findings.md#api-03-post-booking-acepta-fechas-incoherentes-y-montos-negativos)
 3. **Contract testing:** llevar la validación de esquema de [api/utils/schema.ts](../api/utils/schema.ts) a un contrato acordado entre consumidor y proveedor, para detectar a tiempo los cambios de tipos, como el `totalprice: null` de API-04.
 4. **Más navegadores:** hoy solo se prueba en Chromium ([alcance](strategy.md#2-alcance)). Agregaría Firefox y WebKit como nuevos projects de Playwright.
 5. **Regresión visual:** para defectos como OBS-16 (`visual_user` muestra precios aleatorios), que los tests funcionales no detectan.
 6. **k6 en CI contra una línea base:** correrlo de forma periódica y comparar cada resultado con una línea base, no solo con umbrales fijos. → [recomendaciones](performance-report.md#7-recomendaciones-para-un-contexto-bancario)
 
-## 4. ¿Qué mejoras propondría al producto?
+## 4. ¿Qué oportunidades de mejora identifica en la solución desarrollada?
+
+**Mejoras a la solución de pruebas:**
+
+- **Parametrizar TC-UI-13:** cubrir con datos los demás casos de coma flotante (caso mínimo 2 y casos A y B de orden), no solo el caso mínimo 1.
+- **Automatizar API-03 en PUT y PATCH con `test.fail()`:** hoy el test automatizado cubre solo POST.
+- **Ejecutar UI en Firefox y WebKit:** hoy solo se prueba en Chromium.
+- **k6 comparado contra una línea base:** comparar cada corrida con una línea base y ejecutarlo en un ambiente controlado, no en la instancia pública compartida.
+- **Publicar el reporte HTML de Playwright en GitHub Pages:** para consultarlo sin descargar los artefactos de CI.
+
+### Además, mejoras propuestas al producto
 
 **Corregir primero todo lo que afecta los montos, en la UI y en la API, y después el aislamiento de sesión y la validación de entradas.** El orden sigue el criterio montos > integridad > sesión y, después, la severidad.
 
@@ -63,7 +73,7 @@ En mi experiencia validando transacciones, en mi último empleo en Muta y en la 
 
 Quedan dos decisiones pendientes con negocio que no son defectos: el criterio de desempate al ordenar por precio (OBS-11) y si `POST /booking` debe exigir autenticación (OBS-API-03).
 
-## 5. ¿Qué cambiaría en un proyecto real?
+## 5. Si estas pruebas fueran llevadas a un proyecto real, ¿qué mejoraría de la estrategia propuesta?
 
 **Trabajaría con criterios acordados y un entorno controlado, en lugar de umbrales de referencia y APIs públicas compartidas, y ampliaría el alcance a seguridad y accesibilidad.**
 

@@ -185,7 +185,7 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Descripción | La API crea reservas con reglas de negocio violadas: fecha de salida anterior a la de entrada y precio total negativo (-111). En ambos casos responde 200 y la reserva queda guardada. |
 | Precondiciones | Ninguna. |
 | Datos de prueba | Caso 1: reserva válida con `checkout` 5 días antes de `checkin`. Caso 2: reserva válida con `totalprice: -111`. En cada caso cambia una sola variable. |
-| Pasos para reproducir | 1. Enviar `POST /booking` con el caso 1.<br>2. Revisar el código y consultar la reserva con `GET /booking/:id`.<br>3. Repetir con el caso 2. |
+| Pasos para reproducir | 1. Enviar `POST /booking` con el caso 1.<br>2. Revisar el código y consultar la reserva con `GET /booking/:id`.<br>3. Repetir con el caso 2.<br>4. Crear una reserva válida y enviar `PUT /booking/:id` con token, primero con `totalprice: -111` y luego con checkout anterior a checkin.<br>5. Enviar `PATCH /booking/:id` con token y `{"totalprice": -131}`.<br>6. Consultar con `GET /booking/:id`: los valores inválidos quedaron guardados. |
 | Resultado esperado | 400 Bad Request; la reserva no se crea. |
 | Resultado actual | 200 OK; la reserva se crea con los datos inválidos. PUT y PATCH sobre una reserva existente también responden 200 y guardan el monto negativo (-111 con PUT, -131 con PATCH) y el checkout anterior a checkin (PUT), confirmado con GET /booking/:id. |
 | Severidad | Alta |

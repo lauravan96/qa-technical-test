@@ -1,5 +1,7 @@
 # Exploración manual de UI: SauceDemo
 
+> Documento de exploración inicial (15 y 16 de diciembre de 2026). La versión final de cada hallazgo, con evidencia completa, está en [findings.md](findings.md).
+
 ## 1. Objetivo y alcance
 
 **Objetivo:** conocer el comportamiento de la aplicación antes de automatizar, encontrar defectos y separarlos de lo que es diseño, de los bugs sembrados en los usuarios de prueba y de los vacíos de requisito. Con eso se decide qué se automatiza.
@@ -86,17 +88,17 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | Descripción | El carrito queda guardado en localStorage y el logout no lo limpia. El siguiente usuario que inicia sesión en el mismo navegador ve el carrito del anterior. |
 | Precondiciones | Navegador sin sesión activa. |
 | Datos de prueba | standard_user y problem_user / secret_sauce |
-| Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Iniciar sesión con un usuario y agregar productos al carrito.<br>2. Hacer Logout.<br>3. Iniciar sesión con otro usuario en el mismo navegador.<br>4. Revisar el carrito. |
+| Pasos | Resumen inicial; los pasos completos están en [findings.md](findings.md).<br>1. Iniciar sesión con un usuario y agregar productos al carrito.<br>2. Hacer Logout.<br>3. Iniciar sesión con otro usuario en el mismo navegador.<br>4. Revisar el carrito. |
 | Resultado esperado | El carrito del segundo usuario está vacío (o muestra solo sus propios productos). |
 | Resultado actual | El segundo usuario ve el carrito del primero. |
 | Severidad | Alta |
 | Prioridad | Alta |
-| Frecuencia / reproducibilidad | Por completar |
+| Frecuencia / reproducibilidad | Ver [findings.md](findings.md) |
 | Tipo | Seguridad / aislamiento de sesión |
 | Área de impacto | Carrito, Logout, Login |
 | Riesgo de producto | Alto para un banco: exponer o mezclar datos entre usuarios que comparten un dispositivo. |
-| Evidencia | Evidencia pendiente |
-| Logs / consola | Por completar |
+| Evidencia | Ver [findings.md](findings.md) |
+| Logs / consola | Ver [findings.md](findings.md) |
 | Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com |
 | Análisis de causa probable | El estado del carrito se guarda en localStorage sin asociarlo al usuario, y el logout no lo borra. |
 
@@ -109,17 +111,17 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | Descripción | Después de Reset App State el carrito queda vacío, pero los botones de los productos siguen diciendo "Remove" hasta que se recarga la página. La UI no refleja el estado. |
 | Precondiciones | Sesión iniciada con `standard_user`. |
 | Datos de prueba | standard_user / secret_sauce; cualquier producto |
-| Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Agregar productos al carrito desde el inventario.<br>2. Abrir el menú lateral y hacer clic en Reset App State.<br>3. Revisar el contador del carrito y los botones de los productos sin recargar. |
+| Pasos | Resumen inicial; los pasos completos están en [findings.md](findings.md).<br>1. Agregar productos al carrito desde el inventario.<br>2. Abrir el menú lateral y hacer clic en Reset App State.<br>3. Revisar el contador del carrito y los botones de los productos sin recargar. |
 | Resultado esperado | Carrito vacío y todos los botones en "Add to cart". |
 | Resultado actual | Carrito vacío, pero los botones siguen en "Remove" hasta recargar. |
 | Severidad | Media |
 | Prioridad | Media |
-| Frecuencia / reproducibilidad | Por completar |
+| Frecuencia / reproducibilidad | Ver [findings.md](findings.md) |
 | Tipo | Funcional / sincronización entre estado y UI |
 | Área de impacto | Inventario, menú lateral (Reset App State) |
 | Riesgo de producto | Medio: el usuario ve un estado que no es el real y puede tomar decisiones equivocadas. |
-| Evidencia | Evidencia pendiente |
-| Logs / consola | Por completar |
+| Evidencia | Ver [findings.md](findings.md) |
+| Logs / consola | Ver [findings.md](findings.md) |
 | Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/inventory.html |
 | Análisis de causa probable | Hipótesis por confirmar: el reset limpia el estado guardado, pero no vuelve a renderizar los componentes que ya están en pantalla. |
 
@@ -132,17 +134,17 @@ Este comportamiento coincide con la suma secuencial en coma flotante: cada suma 
 | Descripción | En Checkout: Your Information se puede continuar aunque los campos obligatorios solo tengan espacios. |
 | Precondiciones | Sesión iniciada con `standard_user`. |
 | Datos de prueba | standard_user / secret_sauce; un espacio en First Name, Last Name y Zip |
-| Pasos | Resumen según la observación; detallar al capturar la evidencia:<br>1. Con al menos un producto en el carrito, ir a Checkout.<br>2. Escribir solo espacios en First Name, Last Name y Zip/Postal Code.<br>3. Clic en Continue. |
+| Pasos | Resumen inicial; los pasos completos están en [findings.md](findings.md).<br>1. Con al menos un producto en el carrito, ir a Checkout.<br>2. Escribir solo espacios en First Name, Last Name y Zip/Postal Code.<br>3. Clic en Continue. |
 | Resultado esperado | Mensaje de error de campo obligatorio; no se avanza a Overview. |
 | Resultado actual | Se avanza a Checkout Overview. |
 | Severidad | Media |
 | Prioridad | Media |
-| Frecuencia / reproducibilidad | Por completar |
+| Frecuencia / reproducibilidad | Ver [findings.md](findings.md) |
 | Tipo | Funcional / validación de entradas |
 | Área de impacto | Checkout: Your Information |
 | Riesgo de producto | Medio: órdenes con datos de cliente vacíos, que afectan la entrega y la trazabilidad. |
-| Evidencia | Evidencia pendiente |
-| Logs / consola | Por completar |
+| Evidencia | Ver [findings.md](findings.md) |
+| Logs / consola | Ver [findings.md](findings.md) |
 | Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/checkout-step-one.html |
 | Análisis de causa probable | Hipótesis por confirmar: la validación revisa que el campo no esté vacío, pero no quita los espacios antes de revisar. |
 
@@ -169,4 +171,4 @@ Qué se convertirá en prueba automatizada (Playwright, proyecto `ui`) y por qu�
 | OBS-11 | No | Depende de la respuesta de negocio (pregunta 1). |
 | OBS-13 a OBS-16 | No | Bugs sembrados a propósito en los usuarios de prueba. El desempeño se evaluará con k6, no con pruebas funcionales de UI. |
 
-Antes de automatizar UI-02, UI-03 y UI-04 se completarán los campos pendientes y se capturará su evidencia.
+Los campos pendientes y la evidencia de UI-02, UI-03 y UI-04 se completaron en [findings.md](findings.md).
