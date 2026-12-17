@@ -30,7 +30,9 @@ export default defineConfig({
       name: 'api',
       testDir: './api/tests',
       use: {
-        baseURL: 'https://restful-booker.herokuapp.com',
+        baseURL: process.env.API_BASE_URL ?? 'https://restful-booker.herokuapp.com',
+        // Restful Booker responde 418 en algunos endpoints si falta Accept: application/json.
+        extraHTTPHeaders: { Accept: 'application/json' },
       },
     },
   ],
