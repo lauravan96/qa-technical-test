@@ -20,7 +20,7 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | [UI-04](#ui-04-el-checkout-acepta-campos-con-solo-espacios) | El checkout acepta campos con solo espacios | Media | Media | R-03 | TC-UI-12 | [ui/tests/known-defects.spec.ts](../ui/tests/known-defects.spec.ts) › "UI-04: el checkout rechaza First Name, Last Name y Zip con solo espacios" |
 | [API-01](#api-01-auth-con-credenciales-inválidas-responde-200) | `POST /auth` con credenciales inválidas responde 200 | Media | Media | R-07 | TC-API-02 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-01: POST /auth con credenciales inválidas responde 401" |
 | [API-02](#api-02-post-booking-sin-firstname-responde-500) | `POST /booking` sin `firstname` responde 500 | Alta | Alta | R-07 | TC-API-09 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-02: POST /booking sin firstname responde 400" |
-| [API-03](#api-03-post-booking-acepta-fechas-incoherentes-y-montos-negativos) | `POST /booking` acepta fechas incoherentes y montos negativos | Alta | Alta | R-06 | TC-API-10, TC-API-11 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-03: POST /booking con checkout anterior a checkin responde 400" y "API-03: POST /booking con totalprice negativo responde 400" |
+| [API-03](#api-03-post-booking-acepta-fechas-incoherentes-y-montos-negativos) | POST, PUT y PATCH aceptan fechas incoherentes y montos negativos | Alta | Alta | R-06 | TC-API-10, TC-API-11 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-03: POST /booking con checkout anterior a checkin responde 400" y "API-03: POST /booking con totalprice negativo responde 400" |
 | [API-04](#api-04-totalprice-no-numérico-se-acepta-y-se-guarda-como-null) | `totalprice` no numérico se acepta y se guarda como `null` | Alta | Alta | R-06 | TC-API-12 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-04: POST /booking con totalprice no numérico responde 400" |
 | [API-05](#api-05-put-y-delete-sobre-un-id-inexistente-responden-405) | PUT y DELETE sobre un id inexistente responden 405 | Baja-Media | Baja | R-07 | TC-API-07 | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-05: PUT con token sobre un id inexistente responde 404" y "API-05: DELETE con token sobre un id inexistente responde 404" |
 
@@ -128,7 +128,7 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 
 ## 4. Hallazgos de API (Restful Booker)
 
-**Sobre la evidencia de API:** la [colección de Postman](evidence/api/restful-booker.postman_collection.json) y su [environment](evidence/api/restful-booker.postman_environment.json) contienen las peticiones base, sin respuestas guardadas. Cada defecto se reproduce a partir de la petición indicada cambiando una sola variable (por ejemplo, quitar `firstname` o poner `totalprice: -111`). Las capturas de las respuestas están pendientes, como lo indica la propia [exploración de API](manual-exploration-api.md).
+**Sobre la evidencia de API:** la [colección de Postman](evidence/api/restful-booker.postman_collection.json) y su [environment](evidence/api/restful-booker.postman_environment.json) contienen las peticiones base, sin respuestas guardadas. Cada defecto se reproduce a partir de la petición indicada cambiando una sola variable (por ejemplo, quitar `firstname` o poner `totalprice: -111`). Las capturas de cada respuesta se tomaron el 17 de diciembre de 2026.
 
 ### API-01: `/auth` con credenciales inválidas responde 200
 
@@ -149,8 +149,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Autenticación |
 | Riesgo de producto para un banco | Medio. No se entrega un token, así que no hay acceso indebido; pero un cliente que valide solo el código de estado puede interpretar el login como exitoso, y los monitores de intentos fallidos (clave para detectar fuerza bruta) no los distinguen de los exitosos. |
 | Logs / respuesta | `200 OK · {"reason":"Bad credentials"}` |
-| Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Auth - CreateToken" (cambiar la contraseña). Captura de la respuesta: Evidencia pendiente. |
-| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/auth · 16 de diciembre de 2026 |
+| Evidencia | Respuesta en Postman: [API-01-auth-invalid-200.png](evidence/api/API-01-auth-invalid-200.png)<br>Colección: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Auth - CreateToken". |
+| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/auth · 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-01: POST /auth con credenciales inválidas responde 401" (TC-API-02) |
 
 ### API-02: `POST /booking` sin `firstname` responde 500
@@ -172,8 +172,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Creación de reservas |
 | Riesgo de producto para un banco | Alto. Un error de validación del cliente provoca un error del servidor: en un banco, un 500 dispara reintentos automáticos y alertas de incidente, y oculta al consumidor qué dato corregir. La diferencia entre POST y PUT muestra que la validación no está centralizada. |
 | Logs / respuesta | `500 · Internal Server Error` |
-| Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - CreateBooking" (quitar `firstname`). Captura de la respuesta: Evidencia pendiente. |
-| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 de diciembre de 2026 |
+| Evidencia | Respuesta en Postman: [API-02-post-missing-firstname-500.png](evidence/api/API-02-post-missing-firstname-500.png)<br>Colección: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - CreateBooking". |
+| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-02: POST /booking sin firstname responde 400" (TC-API-09) |
 
 ### API-03: `POST /booking` acepta fechas incoherentes y montos negativos
@@ -181,22 +181,22 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Campo | Detalle |
 |---|---|
 | ID | API-03 |
-| Título | `POST /booking` acepta checkout anterior a checkin y `totalprice` negativo |
+| Título | POST, PUT y PATCH /booking aceptan checkout anterior a checkin y totalprice negativo |
 | Descripción | La API crea reservas con reglas de negocio violadas: fecha de salida anterior a la de entrada y precio total negativo (-111). En ambos casos responde 200 y la reserva queda guardada. |
 | Precondiciones | Ninguna. |
 | Datos de prueba | Caso 1: reserva válida con `checkout` 5 días antes de `checkin`. Caso 2: reserva válida con `totalprice: -111`. En cada caso cambia una sola variable. |
 | Pasos para reproducir | 1. Enviar `POST /booking` con el caso 1.<br>2. Revisar el código y consultar la reserva con `GET /booking/:id`.<br>3. Repetir con el caso 2. |
 | Resultado esperado | 400 Bad Request; la reserva no se crea. |
-| Resultado actual | 200 OK; la reserva se crea con los datos inválidos. |
+| Resultado actual | 200 OK; la reserva se crea con los datos inválidos. PUT y PATCH sobre una reserva existente también responden 200 y guardan el monto negativo (-111 con PUT, -131 con PATCH) y el checkout anterior a checkin (PUT), confirmado con GET /booking/:id. |
 | Severidad | Alta |
 | Prioridad | Alta |
 | Frecuencia | Siempre (determinista) |
 | Tipo | Funcional / reglas de negocio |
-| Área | Creación de reservas (el efecto en PUT y PATCH no se verificó) |
+| Área | Creación y actualización de reservas (POST, PUT y PATCH) |
 | Riesgo de producto para un banco | Alto. Un monto negativo aceptado sin validar puede tratarse como un abono o reembolso indebido y descuadra la conciliación. Las fechas incoherentes rompen cálculos que dependen del período (noches, intereses, cargos). |
 | Logs / respuesta | `200 OK` · la reserva se crea con los datos enviados |
-| Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - CreateBooking" (cambiar `checkout` o `totalprice`). Capturas de las respuestas: Evidencia pendiente. |
-| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 de diciembre de 2026 |
+| Evidencia | POST, checkout anterior a checkin: [API-03-01-checkout-before-checkin-200.png](evidence/api/API-03-01-checkout-before-checkin-200.png)<br>POST, monto negativo: [API-03-02-negative-totalprice-200.png](evidence/api/API-03-02-negative-totalprice-200.png)<br>PUT, monto negativo: [API-03-03-put-negative-totalprice-200.png](evidence/api/API-03-03-put-negative-totalprice-200.png)<br>PUT, fechas incoherentes: [API-03-04-put-checkout-before-checkin-200.png](evidence/api/API-03-04-put-checkout-before-checkin-200.png)<br>PATCH, monto negativo: [API-03-05-patch-negative-totalprice-200.png](evidence/api/API-03-05-patch-negative-totalprice-200.png)<br>GET tras el PATCH: [API-03-06-get-after-patch.png](evidence/api/API-03-06-get-after-patch.png)<br>Colección: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), peticiones "Booking - CreateBooking", "Booking - UpdateBooking" y "Booking - PartialUpdateBooking". |
+| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-03: POST /booking con checkout anterior a checkin responde 400" (TC-API-10) y "API-03: POST /booking con totalprice negativo responde 400" (TC-API-11) |
 
 ### API-04: `totalprice` no numérico se acepta y se guarda como `null`
@@ -218,8 +218,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Creación de reservas |
 | Riesgo de producto para un banco | Alto. Una transacción queda registrada sin monto y el cliente recibe una respuesta de éxito: pérdida silenciosa de integridad. El registro no puede conciliarse y el error no se detecta en el momento. |
 | Logs / respuesta | `200 OK · "totalprice": null` |
-| Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - CreateBooking" (poner `totalprice: "Qa"`). Captura de la respuesta: Evidencia pendiente. |
-| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 de diciembre de 2026 |
+| Evidencia | Respuesta en Postman: [API-04-totalprice-text-null.png](evidence/api/API-04-totalprice-text-null.png)<br>Colección: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - CreateBooking". |
+| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking · 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-04: POST /booking con totalprice no numérico responde 400" (TC-API-12) |
 
 ### API-05: PUT y DELETE sobre un id inexistente responden 405
@@ -241,8 +241,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Actualización y eliminación de reservas |
 | Riesgo de producto para un banco | Bajo-Medio. No hay pérdida ni alteración de datos, pero un código incorrecto lleva a los consumidores a manejar mal el error: pueden reintentar, reportarlo como un problema de configuración o no detectar que la reserva ya no existe (por ejemplo, tras un borrado concurrente). |
 | Logs / respuesta | `405 · Method Not Allowed` |
-| Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), peticiones "Booking - UpdateBooking" y "Booking - DeleteBooking" sobre `999999`. Capturas de las respuestas: Evidencia pendiente. |
-| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking/999999 · 16 de diciembre de 2026 |
+| Evidencia | PUT: [API-05-put-nonexistent-405.png](evidence/api/API-05-put-nonexistent-405.png)<br>DELETE: [API-05-delete-nonexistent-405.png](evidence/api/API-05-delete-nonexistent-405.png)<br>Colección: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json), petición "Booking - UpdateBooking" y "Booking - DeleteBooking". |
+| Ambiente | Windows 11 · Postman 12.40.4 (exploración) y Playwright (test) · https://restful-booker.herokuapp.com/booking/999999 · 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [api/tests/known-defects.spec.ts](../api/tests/known-defects.spec.ts) › "API-05: PUT con token sobre un id inexistente responde 404" y "API-05: DELETE con token sobre un id inexistente responde 404" (TC-API-07) |
 
 ## 5. Observaciones que no son defectos
@@ -258,10 +258,3 @@ Se registran para que no se reporten como defectos. El detalle completo está en
 | OBS-API-02 | `GET /ping` responde 201 Created | Comportamiento documentado | Se usa como verificación de disponibilidad. |
 | OBS-API-03 | `POST /booking` no requiere autenticación | Diseño de la demo | En un banco sería inaceptable crear transacciones sin autenticación. Pendiente de negocio (TC-API-13). |
 | OBS-API-04 | La instancia pública se reinicia cada 10 minutos | Restricción del entorno | Cada test crea y limpia sus propios datos (R-08). |
-
-## 6. Evidencia pendiente
-
-| Hallazgo | Qué falta |
-|---|---|
-| API-01 a API-05 | Capturas de Postman de cada respuesta. La colección versionada solo tiene las peticiones base, sin respuestas guardadas. |
-| API-03 | Verificar si PUT y PATCH también aceptan fechas incoherentes y montos negativos. |

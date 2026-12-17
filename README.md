@@ -7,7 +7,7 @@
 Entrega de la prueba técnica de QA para un cliente bancario. Cubre:
 
 - **UI:** [SauceDemo](https://www.saucedemo.com)
-- **API:** [Restful Booker](https://restful-booker.herokuapp.com)
+- **API:** [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html)
 - **Performance:** pruebas de carga con k6
 - **Pipeline:** integración continua con GitHub Actions
 
