@@ -76,10 +76,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Carrito, Logout, Login |
 | Riesgo de producto para un banco | Alto: exponer o mezclar datos entre usuarios que comparten un dispositivo. |
 | Logs / consola | Consola: solo errores 401 de events.backtrace.io (telemetría de terceros, ajenos al defecto). Application, Local Storage: cart-contents = [4,0] (IDs de Backpack y Bike Light) sigue presente después del cambio de usuario. |
-| Evidencia | ![Imagen: carrito con 2 productos de standard_user](evidence/ui/UI-02-02-cart-with-2-items.png)
-![Imagen: problem_user ve el mismo carrito](evidence/ui/UI-02-05-cart-persists-problem-user.png)
-![Imagen: carrito guardado en localStorage](evidence/ui/UI-02-06-localstorage-cart.png) |
-| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com · 15 y 16 de diciembre de 2026 |
+| Evidencia | Carrito de standard_user: [UI-02-02-cart-with-2-items.png](evidence/ui/UI-02-02-cart-with-2-items.png)<br>problem_user ve el mismo carrito: [UI-02-05-cart-persists-problem-user.png](evidence/ui/UI-02-05-cart-persists-problem-user.png)<br>Carrito en localStorage: [UI-02-06-localstorage-cart.png](evidence/ui/UI-02-06-localstorage-cart.png)<br>Secuencia completa: UI-02-01 a UI-02-06 en [evidence/ui/](evidence/ui/) |
+| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com · 15, 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [ui/tests/known-defects.spec.ts](../ui/tests/known-defects.spec.ts) › "UI-02: el carrito queda vacío al cerrar sesión y entrar con otro usuario en el mismo navegador" (TC-UI-10) |
 
 ### UI-03: Reset App State no actualiza los botones
@@ -90,7 +88,7 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Título | Reset App State vacía el carrito, pero los botones siguen en "Remove" hasta recargar |
 | Descripción | Después de Reset App State el carrito queda vacío, pero los botones de los productos siguen diciendo "Remove" hasta que se recarga la página. La UI no refleja el estado real. |
 | Precondiciones | Sesión iniciada con `standard_user`. |
-| Datos de prueba | `standard_user` / `secret_sauce`. Productos usados en el test: Sauce Labs Backpack y Sauce Labs Onesie. |
+| Datos de prueba | `standard_user` / `secret_sauce`. Productos usados en el test: Sauce Labs Backpack y Sauce Labs Onesie. En la reproducción manual del 17 dic se usaron Sauce Labs Backpack y Sauce Labs Bike Light.|
 | Pasos para reproducir | 1. Agregar Sauce Labs Backpack y Sauce Labs Onesie desde el inventario.<br>2. Abrir el menú lateral y hacer clic en Reset App State.<br>3. Sin recargar, revisar el contador del carrito y los botones de los productos. |
 | Resultado esperado | Carrito vacío (contador oculto) y todos los botones en "Add to cart". |
 | Resultado actual | Carrito vacío, pero los botones siguen en "Remove" hasta recargar. |
@@ -101,10 +99,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Inventario, menú lateral (Reset App State) |
 | Riesgo de producto para un banco | Medio: el usuario ve un estado que no es el real y puede tomar decisiones equivocadas. |
 | Logs / consola | Consola sin errores propios de la aplicación (solo los 401 de telemetría de events.backtrace.io). El estado se corrige al recargar, lo que indica que la UI no se vuelve a renderizar tras el reset. |
-| Evidencia | ![Imagen: 2 productos agregados](evidence/ui/UI-03-01-two-items-added.png)
-![Imagen: tras Reset App State el contador se limpia pero los botones siguen en Remove](evidence/ui/UI-03-02-reset-buttons-still-remove.png)
-![Imagen: tras recargar los botones vuelven a Add to cart](evidence/ui/UI-03-03-after-reload.png) |
-| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/inventory.html · 15 y 16 de diciembre de 2026 |
+| Evidencia | Productos agregados: [UI-03-01-two-items-added.png](evidence/ui/UI-03-01-two-items-added.png)<br>Tras el reset, botones en Remove: [UI-03-02-reset-buttons-still-remove.png](evidence/ui/UI-03-02-reset-buttons-still-remove.png)<br>Tras recargar: [UI-03-03-after-reload.png](evidence/ui/UI-03-03-after-reload.png) |
+| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/inventory.html · 15, 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [ui/tests/known-defects.spec.ts](../ui/tests/known-defects.spec.ts) › "UI-03: tras Reset App State los botones vuelven a \"Add to cart\" sin recargar" (TC-UI-11) |
 
 ### UI-04: el checkout acepta campos con solo espacios
@@ -126,11 +122,8 @@ El cliente final es un banco, así que el criterio principal para clasificar cad
 | Área | Checkout: Your Information |
 | Riesgo de producto para un banco | Medio: órdenes con datos de cliente vacíos, que afectan la entrega y la trazabilidad. |
 | Logs / consola | Consola sin errores propios de la aplicación; no hay validación del lado del cliente para valores que solo tienen espacios. |
-| Evidencia | ![Imagen: campos con solo espacios](evidence/ui/UI-04-03-spaces-entered.png)
-![Imagen: el checkout avanza al Overview](evidence/ui/UI-04-04-overview-accepted.png)
-![Imagen: la orden se completa](evidence/ui/UI-04-05-order-complete.png)
-![Imagen: recibo PDF con SHIP TO vacío](evidence/ui/UI-04-06-receipt-empty-ship-to.png) |
-| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/checkout-step-one.html · 15 y 16 de diciembre de 2026 |
+| Evidencia | Campos con solo espacios: [UI-04-03-spaces-entered.png](evidence/ui/UI-04-03-spaces-entered.png)<br>Avanza al Overview: [UI-04-04-overview-accepted.png](evidence/ui/UI-04-04-overview-accepted.png)<br>Orden completada: [UI-04-05-order-complete.png](evidence/ui/UI-04-05-order-complete.png)<br>Recibo PDF con SHIP TO vacío: [UI-04-06-receipt-empty-ship-to.png](evidence/ui/UI-04-06-receipt-empty-ship-to.png) |
+| Ambiente | Windows 11 · Google Chrome 159.0.8154.108 (64 bits), incógnito, zoom 100 % · https://www.saucedemo.com/checkout-step-one.html · 15, 16 y 17 de diciembre de 2026 |
 | Test que lo reproduce | [ui/tests/known-defects.spec.ts](../ui/tests/known-defects.spec.ts) › "UI-04: el checkout rechaza First Name, Last Name y Zip con solo espacios" (TC-UI-12) |
 
 ## 4. Hallazgos de API (Restful Booker)
