@@ -76,6 +76,7 @@ Por completar.
 - Informe de hallazgos (defectos UI y API): [documentation/findings.md](documentation/findings.md)
 - Informe de la prueba de carga: [documentation/performance-report.md](documentation/performance-report.md)
 - Pipeline de CI y evidencia de ejecuciones: [documentation/pipeline-report.md](documentation/pipeline-report.md)
+- Conclusiones y respuestas al feedback: [documentation/conclusions.md](documentation/conclusions.md)
 
 ## Decisiones técnicas
 
