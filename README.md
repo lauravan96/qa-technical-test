@@ -26,7 +26,7 @@ Estado actual: entrega completa. Incluye exploración manual, suites de UI y API
 - Git
 - [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) v2.4.0 instalado y en el PATH, para las pruebas de performance. No es una dependencia npm.
 
-Probado en Windows 11 y en CI (ubuntu-latest). Los comandos son portables a macOS (sin rutas de Windows, todo como scripts npm).
+Probado en Windows 11, macOS (Apple Silicon) y CI (ubuntu-latest).
 
 ## Instalación
 
