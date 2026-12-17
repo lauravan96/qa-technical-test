@@ -120,3 +120,23 @@ Para demostrar cómo reacciona el pipeline, cambié a propósito el estado esper
 Después lo deshice con `git revert`, que agrega un commit nuevo sin reescribir el historial, y el pipeline volvió a verde.
 
 ![Imagen: pipeline de nuevo en verde](evidence/pipeline/CI-07-reverted-green.png)
+
+### Ejecución en main con prueba de carga
+
+Al hacer merge del PR #4 se disparó la ejecución [CI #9](https://github.com/lauravan96/qa-technical-test/actions/runs/49976048172) en `main`, la primera con los tres jobs. UI tests, API tests y Performance terminaron en verde en 2 min 54 s, y k6 cumplió todos los thresholds.
+
+![Imagen: ejecución en main con los tres jobs](evidence/pipeline/CI-08-main-run.png)
+![Imagen: métricas de k6 en CI](evidence/pipeline/CI-09-main-performance-summary.png)
+
+| Métrica | Local (16 dic) | CI (runner de GitHub) |
+|---|---|---|
+| Peticiones | 906 | 1276 |
+| Throughput | 5,60 req/s | 7,92 req/s |
+| Promedio | 539 ms | 90 ms |
+| Mediana | 215 ms | 69 ms |
+| P90 | 1359 ms | 94 ms |
+| P95 | 1620 ms | 95 ms |
+| Máximo | 2662 ms | 6033 ms |
+| Errores | 0 % | 0 % |
+
+La API es la misma, pero los resultados cambian mucho según desde dónde se genera la carga. El runner de GitHub está en un datacenter de Estados Unidos, cerca de Heroku, mientras que la corrida local salió desde Colombia, así que la diferencia es casi toda latencia de red. El máximo de 6033 ms con una mediana de 69 ms muestra la cola larga típica de una API pública compartida. En un proyecto real la carga se generaría desde una ubicación parecida a la de los usuarios del banco.
