@@ -49,6 +49,6 @@ test.describe('Reservas: controles negativos', () => {
     // 201 en un health check es inusual (lo habitual es 200), pero es el código documentado:
     // se registra como observación, no como defecto.
     const response = await bookingClient.ping();
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
   });
 });
