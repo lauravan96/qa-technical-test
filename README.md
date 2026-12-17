@@ -57,13 +57,11 @@ Prueba de carga de `GET /booking`: 10 VUs, ramp-up de 30 s, 2 min sostenidos (un
 
 ### Pipeline
 
-Workflow de GitHub Actions en [.github/workflows/ci.yml](.github/workflows/ci.yml):
+El workflow de GitHub Actions está en [.github/workflows/ci.yml](.github/workflows/ci.yml). Se ejecuta con cada push a `main` y a ramas `feature/**`, con cada pull request hacia `main` y también de forma manual con `workflow_dispatch`.
 
-- **Triggers:** push a `main` y a `feature/**`, pull request hacia `main` y ejecución manual (`workflow_dispatch`).
-- **Jobs en paralelo:** `ui-tests` y `api-tests` siempre; `performance` (k6) solo en push a `main` o a mano con `run_performance = true`, para no cargar en cada push una API pública compartida.
-- **Artefactos (14 días):** `ui-playwright-report`, `api-playwright-report` y `performance-results`.
+Las pruebas de UI y de API corren en paralelo en cada ejecución. La prueba de rendimiento con k6 solo corre en push a `main` o a mano con `run_performance = true`, para no cargar en cada push una API pública compartida. Los reportes `ui-playwright-report`, `api-playwright-report` y `performance-results` quedan como artefactos durante 14 días.
 
-Detalle, cómo descargar los reportes y evidencia de ejecuciones: [pipeline/README.md](pipeline/README.md).
+El detalle, cómo descargar los reportes y la evidencia de una ejecución exitosa y una fallida están en [documentation/pipeline-report.md](documentation/pipeline-report.md).
 
 ## Reportes
 
@@ -75,6 +73,7 @@ Por completar.
 - Exploración manual de UI (SauceDemo): [documentation/manual-exploration-ui.md](documentation/manual-exploration-ui.md)
 - Exploración manual de API (Restful Booker): [documentation/manual-exploration-api.md](documentation/manual-exploration-api.md)
 - Informe de la prueba de carga: [documentation/performance-report.md](documentation/performance-report.md)
+- Pipeline de CI y evidencia de ejecuciones: [documentation/pipeline-report.md](documentation/pipeline-report.md)
 
 ## Decisiones técnicas
 
@@ -97,21 +96,19 @@ qa-technical-test/
 ├── performance/
 │   ├── booking-load.js            # Prueba de carga k6 de GET /booking
 │   └── results/                   # Resumen de cada corrida (no versionado)
-├── pipeline/
-│   └── README.md                  # Documentación y evidencia del pipeline
 ├── documentation/
 │   ├── strategy.md                # Estrategia de pruebas basada en riesgos
 │   ├── manual-exploration-ui.md   # Exploración manual de SauceDemo
 │   ├── manual-exploration-api.md  # Exploración manual de Restful Booker
 │   ├── performance-report.md      # Informe de la prueba de carga
+│   ├── pipeline-report.md         # Pipeline de CI y evidencia de ejecuciones
 │   └── evidence/
 │       ├── ui/                    # Capturas, videos y recibo PDF (ver su README.md)
 │       ├── api/                   # Colección y environment de Postman
-│       └── performance/           # Resumen de la corrida oficial de k6
+│       ├── performance/           # Resumen de la corrida oficial de k6
+│       └── pipeline/              # Capturas de ejecuciones exitosa y fallida
 ├── playwright.config.ts           # Projects ui y api
 ├── package.json
 ├── .gitignore
 └── README.md
 ```
-
-La carpeta `reports/` se creará cuando tenga contenido.

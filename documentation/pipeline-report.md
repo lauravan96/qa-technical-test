@@ -101,8 +101,22 @@ Al fallar se ve:
 
 ### Ejecución exitosa
 
-Por completar: enlace a la ejecución y captura.
+La ejecución [CI #2](https://github.com/lauravan96/qa-technical-test/actions/runs/49967933504) se disparó al abrir el PR #4. Pasaron UI tests (10 pruebas) y API tests (16 pruebas), y los dos reportes HTML quedaron como artefactos. El job de rendimiento aparece omitido porque solo corre en main o de forma manual.
+
+![Imagen: ejecución exitosa](evidence/pipeline/CI-01-success-run.png)
+![Imagen: anotaciones y artefactos](evidence/pipeline/CI-02-success-artifacts.png)
+![Imagen: checks del PR en verde](evidence/pipeline/CI-03-success-pr-checks.png)
+
+Los avisos amarillos de "Node.js 20 is deprecated" no son fallos. GitHub avisa que las acciones `@v4` están migrando a Node 24, y se resuelve actualizando sus versiones más adelante.
 
 ### Ejecución fallida
 
-Por completar: enlace a la ejecución y captura.
+Para demostrar cómo reacciona el pipeline, cambié a propósito el estado esperado del health check de 201 a 200. Fallaron tanto la ejecución del push ([CI #3](https://github.com/lauravan96/qa-technical-test/actions/runs/49969602998)) como la del PR ([CI #4](https://github.com/lauravan96/qa-technical-test/actions/runs/49969609324)). Solo cayó API tests y UI siguió en verde, porque los jobs son independientes. La anotación señala la línea exacta del error (esperado 200, recibido 201) y Playwright reintentó dos veces antes de marcarlo como fallo real. Los reportes se subieron igual gracias a `if: always()`.
+
+![Imagen: ejecución fallida](evidence/pipeline/CI-04-failed-run.png)
+![Imagen: anotaciones del fallo](evidence/pipeline/CI-05-failed-annotations.png)
+![Imagen: checks fallidos en el PR](evidence/pipeline/CI-06-failed-pr-checks.png)
+
+Después lo deshice con `git revert`, que agrega un commit nuevo sin reescribir el historial, y el pipeline volvió a verde.
+
+![Imagen: pipeline de nuevo en verde](evidence/pipeline/CI-07-reverted-green.png)
