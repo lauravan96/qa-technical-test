@@ -71,10 +71,27 @@ El throughput se calcula dividiendo el total de peticiones de la carga por la du
 
 En conclusión, para la carga evaluada la API responde sin errores y dentro del umbral de referencia, pero con una latencia inestable, algo esperable en un servidor gratuito y compartido. En un contexto bancario no daría este resultado por aprobado sin antes acordar un SLA con negocio, probar en un ambiente dedicado, repetir varias corridas para confirmar la tendencia, hacer pruebas de estrés y de resistencia (soak) y monitorear el servidor (CPU, memoria y base de datos) durante la prueba.
 
+### Comparación con la ejecución en CI
+
+El 16 de diciembre a las 23:30 la misma prueba corrió en GitHub Actions, en la ejecución [CI #9](https://github.com/lauravan96/qa-technical-test/actions/runs/49976048172) sobre `main`, con la misma configuración y la misma versión de k6. También cumplió los tres umbrales con 0 % de errores. La evidencia está en el [reporte del pipeline](pipeline-report.md).
+
+| Métrica | Local (corrida oficial) | CI (runner de GitHub) |
+|---|---|---|
+| Peticiones | 906 | 1276 |
+| Throughput | 5.60 req/s | 7.92 req/s |
+| Promedio | 539.17 ms | 90 ms |
+| Mediana | 214.67 ms | 69 ms |
+| P90 | 1359.45 ms | 94 ms |
+| P95 | 1619.92 ms | 95 ms |
+| Máximo | 2661.99 ms | 6033 ms |
+| % de errores | 0.00 % | 0.00 % |
+
+Con la misma API, el P95 bajó de 1619.92 ms a 95 ms. El runner de GitHub está en un datacenter de Estados Unidos, cerca de Heroku, mientras que la corrida local salió desde Colombia, así que la diferencia es casi toda latencia de red y no tiempo de servidor. El throughput también sube porque cada iteración termina antes y los VUs alcanzan a hacer más peticiones con la misma pausa de 1 s. El máximo de 6033 ms con una mediana de 69 ms confirma la cola larga de una API compartida. Conclusión: el resultado de una prueba de carga depende de dónde se genera, así que en un proyecto real se correría desde una ubicación parecida a la de los usuarios del banco.
+
 ## 6. Limitaciones
 
 - La API es pública y compartida. Otros usuarios generan carga, la instancia se reinicia cada 10 minutos y no hay control sobre el estado del servidor.
-- Los tiempos incluyen la latencia de mi red doméstica hasta Heroku, así que no son solo tiempo de servidor.
+- Los tiempos incluyen la latencia de red hasta Heroku, así que no son solo tiempo de servidor. La comparación con CI lo demuestra.
 - Tres corridas no alcanzan para hablar de una tendencia con base estadística.
 - Los umbrales son una referencia y no un SLA acordado con negocio.
 - Solo se probó `GET /booking`, que es de lectura y no requiere autenticación.

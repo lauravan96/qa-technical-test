@@ -28,7 +28,7 @@ Comprobar que las aplicaciones bajo prueba cumplan lo que más importa a un banc
 
 | ID | Riesgo | Probabilidad (1-3) | Impacto (1-3) | Nivel (P×I) | Mitigación / prueba asociada |
 |---|---|---|---|---|---|
-| R-01 | Cálculo o presentación incorrecta de subtotal, impuesto o total (UI-01, confirmado y determinista) | 3 | 3 | 9 | Tests E2E parametrizados (casos mínimos 1 y 2, casos A y B de orden) que comparan Item total, Tax y Total con un valor calculado en el código y exigen 2 decimales. |
+| R-01 | Cálculo o presentación incorrecta de subtotal, impuesto o total (UI-01, confirmado y determinista) | 3 | 3 | 9 | Test E2E que compara Item total, Tax y Total con un valor calculado en el código y exige 2 decimales. Automatizado el caso mínimo 1 (Bike Light + Fleece Jacket) con test.fail(); el caso mínimo 2 y los casos A y B de orden quedan como candidatos a parametrizar (TC-UI-13), con evidencia manual en la exploración de UI. |
 | R-02 | Mezcla de datos entre usuarios en el mismo navegador (UI-02, confirmado; requiere un dispositivo compartido) | 2 | 3 | 6 | Test E2E: agregar productos, hacer logout, entrar con otro usuario en el mismo contexto y verificar que el carrito esté vacío. |
 | R-03 | Validación débil de entradas en el checkout (UI-04, confirmado) | 2 | 2 | 4 | Test negativo con campos que solo tienen espacios; se espera el error de campo obligatorio. |
 | R-04 | Estado de la UI desincronizado tras Reset App State (UI-03, confirmado) | 2 | 2 | 4 | Test que revisa los botones justo después del reset, sin recargar. |
