@@ -70,6 +70,7 @@ Por completar.
 ## Resultados
 
 - Estrategia de pruebas: [documentation/strategy.md](documentation/strategy.md)
+- Casos de prueba (fase 4.2): [documentation/test-cases.md](documentation/test-cases.md)
 - Exploración manual de UI (SauceDemo): [documentation/manual-exploration-ui.md](documentation/manual-exploration-ui.md)
 - Exploración manual de API (Restful Booker): [documentation/manual-exploration-api.md](documentation/manual-exploration-api.md)
 - Informe de la prueba de carga: [documentation/performance-report.md](documentation/performance-report.md)
