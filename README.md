@@ -95,7 +95,7 @@ npm run test:api
 
 La URL base se puede sobrescribir con la variable de entorno `API_BASE_URL` (por defecto `https://restful-booker.herokuapp.com`).
 
-### Todo (UI + API)
+### UI + API juntos
 
 ```bash
 npm test

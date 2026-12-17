@@ -34,12 +34,24 @@ Evidencia de los defectos documentados en [manual-exploration-ui.md](../../manua
 
 ## UI-02: el carrito persiste al cambiar de usuario
 
-Evidencia pendiente.
+- [UI-02-01-login-standard-user.png](UI-02-01-login-standard-user.png): login con standard_user.
+- [UI-02-02-cart-with-2-items.png](UI-02-02-cart-with-2-items.png): carrito con 2 productos.
+- [UI-02-03-logout-menu.png](UI-02-03-logout-menu.png): Logout desde el menú lateral.
+- [UI-02-04-login-problem-user.png](UI-02-04-login-problem-user.png): login con problem_user en el mismo navegador.
+- [UI-02-05-cart-persists-problem-user.png](UI-02-05-cart-persists-problem-user.png): problem_user ve el carrito de standard_user.
+- [UI-02-06-localstorage-cart.png](UI-02-06-localstorage-cart.png): el carrito sigue en localStorage.
 
 ## UI-03: Reset App State no actualiza los botones
 
-Evidencia pendiente.
+- [UI-03-01-two-items-added.png](UI-03-01-two-items-added.png): 2 productos agregados desde el inventario.
+- [UI-03-02-reset-buttons-still-remove.png](UI-03-02-reset-buttons-still-remove.png): después de Reset App State, los botones siguen en "Remove".
+- [UI-03-03-after-reload.png](UI-03-03-after-reload.png): después de recargar, los botones vuelven a "Add to cart".
 
 ## UI-04: el checkout acepta campos con solo espacios
 
-Evidencia pendiente.
+- [UI-04-01-product-added.png](UI-04-01-product-added.png): producto agregado al carrito.
+- [UI-04-02-cart.png](UI-04-02-cart.png): carrito antes del checkout.
+- [UI-04-03-spaces-entered.png](UI-04-03-spaces-entered.png): First Name, Last Name y Zip/Postal Code con solo espacios.
+- [UI-04-04-overview-accepted.png](UI-04-04-overview-accepted.png): el formulario se acepta y se llega a Checkout Overview.
+- [UI-04-05-order-complete.png](UI-04-05-order-complete.png): la orden se completa.
+- [UI-04-06-receipt-empty-ship-to.png](UI-04-06-receipt-empty-ship-to.png): recibo PDF con la sección SHIP TO vacía.

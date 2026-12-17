@@ -38,6 +38,8 @@
 | `POST /booking` sin `firstname` | 400 | 500 | Defecto: **API-02** |
 | `POST /booking` con checkout anterior a checkin | 400 | 200 (la reserva se crea) | Defecto: **API-03** |
 | `POST /booking` con `totalprice` negativo (-111) | 400 | 200 (la reserva se crea) | Defecto: **API-03** |
+| `PUT /booking/:id` con token y `totalprice` -111 o checkout anterior a checkin | 400 | 200 (se guardan los datos inválidos) | Defecto: **API-03** |
+| `PATCH /booking/:id` con token y `totalprice` -131 | 400 | 200 (se guarda el monto negativo) | Defecto: **API-03** |
 | `POST /booking` con `totalprice` "Qa" | 400 | 200; `totalprice` se guarda como `null` | Defecto: **API-04** |
 | `PUT /booking/999999` con token | 404 | 405 | Defecto: **API-05** |
 | `DELETE /booking/999999` con token | 404 | 405 | Defecto: **API-05** |
@@ -111,7 +113,7 @@
 | Prioridad | Alta |
 | Frecuencia / reproducibilidad | Siempre (determinista) |
 | Tipo | Funcional / reglas de negocio |
-| Área de impacto | Creación de reservas (y por extensión PUT y PATCH: por completar) |
+| Área de impacto | Creación de reservas (POST, PUT y PATCH; PUT y PATCH se confirmaron después, ver findings.md API-03) |
 | Riesgo de producto | Alto: datos financieros y de período inválidos persistidos. |
 | Evidencia | Colección Postman: [restful-booker.postman_collection.json](evidence/api/restful-booker.postman_collection.json) ("Booking - CreateBooking"). Tests: `api/tests/known-defects.spec.ts` (dos tests API-03). |
 | Logs / respuesta | 200 OK · la reserva se crea con los datos enviados |
@@ -192,4 +194,4 @@ Qué quedó automatizado (Playwright, proyecto `api`) y dónde:
 | Controles negativos (403, 400, 404) y `GET /ping` (OBS-API-02) | `api/tests/booking-negative.spec.ts` | Deben pasar siempre (regresión). |
 | API-01 a API-05 | `api/tests/known-defects.spec.ts` | `test.fail()` con anotación del ID. Si un defecto se corrige, el test pasa de forma inesperada y el run lo reporta. |
 
-Pendiente: adjuntar capturas de Postman por defecto (una variable por prueba).
+Capturas de Postman por defecto: ver [evidence/api/](evidence/api/) y la sección Evidencia de cada hallazgo en [findings.md](findings.md).
